@@ -22,3 +22,5 @@ class ScanConfig:
     ai_model: str = DEFAULT_AI_MODEL
     ollama_url: str = DEFAULT_OLLAMA_URL
     ai_timeout: int = DEFAULT_AI_TIMEOUT
+    skip_discovery: bool = False   # treat every in-scope host as up
+    full_scan: bool = False        # also scan all 65535 TCP ports (slow)

@@ -7,6 +7,7 @@ import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from enumtool.pipeline import ScanPipeline
 
 from enumtool.config import (DEFAULT_AI_MODEL, DEFAULT_AI_TIMEOUT,
                              DEFAULT_OLLAMA_URL, VERSION, ScanConfig)
@@ -98,6 +99,18 @@ def build_parser() -> argparse.ArgumentParser:
     ai.add_argument(
         "--ai-timeout", metavar="SECONDS", type=int, default=DEFAULT_AI_TIMEOUT,
         help="Ollama request timeout in seconds (default: %(default)s)")
+        
+    scan = parser.add_argument_group("scan behaviour")
+    scan.add_argument(
+        "--full-scan", action="store_true",
+        help="also scan all 65535 TCP ports with default scripts (thorough but slow)")
+    scan.add_argument(
+        "--skip-discovery", action="store_true",
+        help="treat every in-scope host as up instead of pinging first; use this "
+             "when hosts block ping")
+    parser.add_argument(
+        "--dry-run", action="store_true",
+        help="validate input and show the resolved scope, but scan nothing")    
 
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="show debug logging on stderr")
@@ -144,7 +157,7 @@ def setup_logging(verbose: bool) -> None:
     )
 
 
-def run_pipeline(config: ScanConfig, scope: ScopeResult) -> int:
+def print_plan(config: ScanConfig, scope: ScopeResult) -> int:
     """Placeholder: later steps replace this with discovery, enumeration, AI, report."""
     preview = scope.hosts[:20]
     print(f"\nScope resolved: {len(scope.hosts)} host(s) to scan, "
@@ -156,9 +169,12 @@ def run_pipeline(config: ScanConfig, scope: ScopeResult) -> int:
         print(f"  ... and {len(scope.hosts) - len(preview)} more")
     print(f"Report would be written to: {config.output_path}")
     print(f"AI analysis: {'disabled (--no-ai)' if config.no_ai else config.ai_model}")
-    print("\n(Enumeration is not implemented yet.)")
+    print("\n(Dry run: nothing was scanned.)")
     return 0
 
+def run_pipeline(config: ScanConfig, scope: ScopeResult) -> int:
+    """Run the real scan."""
+    return ScanPipeline(config, scope).run()
 
 def main(argv: list[str] | None = None) -> int:
     """Entry point. Returns a process exit code (0 ok, 1 aborted, 2 bad input)."""
@@ -198,7 +214,11 @@ def main(argv: list[str] | None = None) -> int:
         ai_model=args.ai_model,
         ollama_url=args.ollama_url,
         ai_timeout=args.ai_timeout,
+        skip_discovery=args.skip_discovery,
+        full_scan=args.full_scan,
     )
+    if args.dry_run:
+        return print_plan(config, scope)
     try:
         return run_pipeline(config, scope)
     except KeyboardInterrupt:

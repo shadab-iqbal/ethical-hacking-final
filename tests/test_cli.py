@@ -60,7 +60,8 @@ class MainTests(unittest.TestCase):
             self.assertIn(text, out.getvalue())
 
     def test_exclusion_applied(self):
-        code, out, _ = self.run_main("192.168.1.0/30", "-e", "192.168.1.2", "-o", self.out_file)
+        code, out, _ = self.run_main("192.168.1.0/30", "-e", "192.168.1.2",
+                                     "-o", self.out_file, "--dry-run")
         self.assertEqual(code, 0)
         self.assertIn("192.168.1.1", out)
         self.assertNotIn("192.168.1.2\n", out)
@@ -90,7 +91,7 @@ class MainTests(unittest.TestCase):
 
     def test_dns_confirmed_continues(self):
         with mock.patch.object(cli, "confirm_dns_servers", return_value=True):
-            code, out, _ = self.run_main("localhost", "-o", self.out_file)
+            code, out, _ = self.run_main("localhost", "-o", self.out_file, "--dry-run")
         self.assertEqual(code, 0)
         self.assertIn("127.0.0.1", out)
 

@@ -144,3 +144,31 @@ class NmapParser:
         if parsed.hops:
             path = " -> ".join(addr for _n, addr in parsed.hops)
             host.add_note(f"Network path: {path}")
+
+def merge_parsed(base: ParsedHost, other: ParsedHost) -> None:
+    """Fold the results of another scan of the same host into `base`."""
+    base.up = base.up or other.up
+    # Same port seen twice: keep whichever entry has the longer (better) version text.
+    index = {(s.port, s.protocol): i for i, s in enumerate(base.services)}
+    for svc in other.services:
+        key = (svc.port, svc.protocol)
+        if key not in index:
+            base.services.append(svc)
+            index[key] = len(base.services) - 1
+        elif len(svc.version) > len(base.services[index[key]].version):
+            base.services[index[key]] = svc
+    for text in other.uncertain:
+        if text not in base.uncertain:
+            base.uncertain.append(text)
+    # Single-value fields: first non-empty value wins.
+    for attr in ("hostname", "os_details", "running", "os_cpe", "service_info_os",
+                 "service_info_host", "mac", "mac_vendor"):
+        if not getattr(base, attr) and getattr(other, attr):
+            setattr(base, attr, getattr(other, attr))
+    if not base.os_guesses:
+        base.os_guesses = list(other.os_guesses)
+    if base.distance is None:
+        base.distance = other.distance
+    if not base.hops:
+        base.hops = list(other.hops)
+    base.script_lines += [ln for ln in other.script_lines if ln not in base.script_lines]
