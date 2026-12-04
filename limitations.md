@@ -104,19 +104,8 @@ from the design. Section 7 records what happened during the lab test runs.
   the start minute in UTC; two runs started in the same minute use the same file
   name, and `-o` overwrites an existing file without asking.
 
-## 7. Findings from the test runs
 
-> Fill this in from the lab runs. Keep one short entry per finding: what
-> happened, why, and the workaround.
-
-| Target | What happened | Cause | Workaround |
-|---|---|---|---|
-| (Linux VM) | | | |
-| (Windows VM) | | | |
-| (Subnet scan) | | | |
-| (Ollama stopped) | | | |
-
-## 8. Possible future improvements
+## 7. Possible future improvements
 
 - Parallel scanning and resumable runs
 - IPv6 support
