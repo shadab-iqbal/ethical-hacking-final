@@ -102,7 +102,7 @@ class OllamaAnalyzer:
         except requests.exceptions.Timeout:
             return self._unavailable(f"Ollama at {self.base_url} did not respond within "
                                      f"{CHECK_TIMEOUT} seconds")
-        except (requests.exceptions.RequestException, ValueError) as exc:
+        except (requests.exceptions.RequestException, ValueError, AttributeError, TypeError) as exc:
             return self._unavailable(f"Ollama API error: {exc}")
 
         # "llama3.2" is stored by Ollama as "llama3.2:latest".
@@ -168,7 +168,7 @@ class OllamaAnalyzer:
                                       f"seconds (use --ai-timeout to allow more time)")
         except requests.exceptions.ConnectionError:
             return self._failed(host, "the connection to Ollama was lost")
-        except (requests.exceptions.RequestException, ValueError) as exc:
+        except (requests.exceptions.RequestException, ValueError, AttributeError, TypeError) as exc:
             return self._failed(host, f"Ollama API error: {exc}")
         if not text:
             return self._failed(host, "Ollama returned an empty response")

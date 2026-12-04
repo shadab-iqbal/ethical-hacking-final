@@ -136,10 +136,10 @@ class ReportBuilder:
         """### AI Analysis with the required metadata line."""
         model = ai.model or self.config.ai_model
         if ai.text:
-            return (f"### AI Analysis\n\n> Model: {model} | Analyzed: {ai.analyzed_utc}\n\n"
+            return (f"### AI Analysis\n> Model: {model} | Analyzed: {ai.analyzed_utc}\n\n"
                     f"{ai.text.strip()}\n")
         reason = ai.skipped_reason or "AI analysis was not performed for this host."
-        return f"### AI Analysis\n\n> Model: {model} | Analyzed: N/A\n\n_{reason}_\n"
+        return f"### AI Analysis\n> Model: {model} | Analyzed: N/A\n\n_{reason}_\n"
 
     def host_section(self, host: HostResult) -> str:
         """One host: the four required subsections."""
